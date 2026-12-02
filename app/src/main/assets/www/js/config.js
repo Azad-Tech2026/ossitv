@@ -6,5 +6,5 @@ window.OSSI_CONFIG = {
   fixedHost: true,
   username: '',
   password: '',
-  updateRepo: 'azadiapk-tech/ossi-tv'     /* public GitHub repo whose latest release holds OssiTV.apk */
+  updateRepo: 'Azad-Tech2026/ossitv'     /* public GitHub repo whose latest release holds OssiTV.apk */
 };

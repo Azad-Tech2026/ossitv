@@ -3,7 +3,7 @@
   "productName": "Ossi TV",
   "version": "1.4.0",
   "description": "Ossi TV for Windows",
-  "author": "azadiapk-tech",
+  "author": "Azad-Tech2026",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -54,7 +54,7 @@
     "publish": [
       {
         "provider": "generic",
-        "url": "https://github.com/azadiapk-tech/ossi-tv/releases/download/windows"
+        "url": "https://github.com/Azad-Tech2026/ossitv/releases/download/windows"
       }
     ]
   }
