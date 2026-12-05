@@ -457,28 +457,38 @@ function alToggle(e) {
   if (AL[e.id]) { delete AL[e.id]; O.toast(t('mAlertOff')); }
   else {
     var m = MAP[e.id];
-    AL[e.id] = { code: e.code, eid: e.eid, h: e.h.n, a: e.a.n, hs: e.h.s, as: e.a.s, t: e.t, state: e.state, g: (m && m.id) || 0, sw: !!(m && m.sw) };
+    AL[e.id] = { code: e.code, eid: e.eid, h: e.h.n, a: e.a.n, hl: e.h.logo || '', al: e.a.logo || '', hs: e.h.s, as: e.a.s, t: e.t, state: e.state, g: (m && m.id) || 0, sw: !!(m && m.sw) };
     O.toast(t('mAlertOn'));
   }
   alSave(); alLoop();
 }
-function banner(txt) {
+/* alert card at the top centre: [home logo + name]  score + match minute  [away logo + name] */
+var lastBan = {};
+function banner(id, head, a, hs, as, clock) {
+  if (!O.cfg.get('malerts', true)) return;                 /* switched off in Settings → Playback */
+  var key = head + '|' + hs + '-' + as;
+  if (lastBan[id] === key) return;                          /* never the same alert twice */
+  lastBan[id] = key;
   var b = $('mtAlert');
   if (!b) { b = document.createElement('div'); b.id = 'mtAlert'; $('stage').appendChild(b); }
-  b.innerHTML = txt; b.classList.add('show');
-  clearTimeout(bannerT); bannerT = setTimeout(function () { b.classList.remove('show'); }, 3000);
-}
-/* home team on the right, its score next to it (as in the list) */
-function alLine(h, a, hs, as) {
-  return '<div class="ma-l" dir="rtl"><bdi>' + esc(h) + '</bdi><span dir="ltr">' + esc(as) + ' - ' + esc(hs) + '</span><bdi>' + esc(a) + '</bdi></div>';
+  function side(n, l) {
+    return '<div class="ma-t"><span class="ma-lg">' + (l ? '<img src="' + esc(l) + '" onerror="this.remove()">' : '<i>' + esc(ini(n)) + '</i>') + '</span><b dir="auto">' + esc(n) + '</b></div>';
+  }
+  b.innerHTML = '<div class="ma-h">' + head + '</div><div class="ma-r" dir="rtl">' + side(a.h, a.hl) +
+    '<div class="ma-m"><span class="ma-s" dir="ltr">' + esc(as) + ' - ' + esc(hs) + '</span>' + (clock ? '<small dir="ltr">' + esc(clock) + '</small>' : '') + '</div>' +
+    side(a.a, a.al) + '</div>';
+  b.classList.add('show');
+  clearTimeout(bannerT); bannerT = setTimeout(function () { b.classList.remove('show'); }, 6000);
 }
 function alStep(id, x) {
   var a = AL[id]; if (!a) return;
+  if (x.hl && !a.hl) a.hl = x.hl;
+  if (x.al && !a.al) a.al = x.al;
   if (x.state === 'up') { a.state = 'up'; alSave(); return; }
-  var line = alLine(a.h, a.a, x.hs, x.as), now = (+x.hs || 0) + (+x.as || 0), before = (+a.hs || 0) + (+a.as || 0);
-  if (x.state === 'fin') { banner('🏁 ' + esc(t('mEnded')) + line); delete AL[id]; alSave(); return; }
-  if (a.state !== 'live' && now === 0) banner('⚽ ' + esc(t('mKick')) + line);
-  else if (now > before) banner('⚽ ' + esc(t('mGoal')) + ' <bdi dir="ltr">' + esc(x.clock || '') + '</bdi>' + line);
+  var now = (+x.hs || 0) + (+x.as || 0), before = (+a.hs || 0) + (+a.as || 0);
+  if (x.state === 'fin') { banner(id, '🏁 ' + esc(t('mEnded')), a, x.hs, x.as, ''); delete AL[id]; alSave(); return; }
+  if (a.state !== 'live' && a.state !== 'in' && now === 0) banner(id, '⚽ ' + esc(t('mKick')), a, x.hs, x.as, x.clock);
+  else if (now > before) banner(id, '⚽ ' + esc(t('mGoal')), a, x.hs, x.as, x.clock);
   a.hs = x.hs; a.as = x.as; a.state = x.state; alSave();
 }
 function alCheck() {
@@ -496,7 +506,7 @@ function alCheck() {
   });
   Object.keys(codes).forEach(function (code) {
     O.getJSON(espnUrl(code), function (d) {
-      parse(code, d).forEach(function (e) { if (AL[e.id] && !AL[e.id].g) alStep(e.id, { state: e.state, hs: e.h.s, as: e.a.s, clock: e.clock }); });
+      parse(code, d).forEach(function (e) { if (AL[e.id] && !AL[e.id].g) alStep(e.id, { state: e.state, hs: e.h.s, as: e.a.s, clock: e.clock, hl: e.h.logo, al: e.a.logo }); });
     }, function () {}, 0);
   });
 }

@@ -5,6 +5,7 @@ var O = window.O, $ = O.$, esc = O.esc, t = O.t, K = O.K, D = O.data, Pl = O.pla
 
 function svg(inner) { return '<svg viewBox="0 0 64 64">' + inner + '</svg>'; }
 var ICONS = {
+  play: svg('<rect x="6" y="12" width="52" height="34" rx="6" fill="#a855f7"/><rect x="30" y="28" width="24" height="15" rx="3" fill="#fff"/><path d="M22 52h20" stroke="#a855f7" stroke-width="5" stroke-linecap="round"/>'),
   par: svg('<circle cx="17" cy="14" r="7" fill="#ff4b55"/><path d="M8 27h18v22h-5v11h-8V49H8z" fill="#ff4b55"/><circle cx="47" cy="14" r="7" fill="#ff4b55"/><path d="M38 27h18v22h-5v11h-8V49h-5z" fill="#ff4b55"/><circle cx="32" cy="32" r="5.5" fill="#ff4b55"/><path d="M25 41h14v14h-4v6h-6v-6h-4z" fill="#ff4b55"/>'),
   pls: svg('<circle cx="32" cy="32" r="27" fill="#3b82f6"/><path d="M19 33l9 9 17-19" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
   upd: svg('<path d="M10 26v28h44V26" stroke="#5ef0a8" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M32 8v32M21 29l11 11 11-11" stroke="#5ef0a8" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
@@ -20,7 +21,7 @@ var ICONS = {
 };
 var TILES = [
   ['appupd', 'tAppUpd'], ['upd', 'tUpdate'], ['par', 'tParental'], ['time', 'tTime'], ['lang', 'tLang'],
-  ['cache', 'tCache'], ['speed', 'tSpeed'], ['prev', 'tPreview'], ['sleep', 'tSleep'], ['pls', 'tPlaylists'], ['about', 'tAbout']
+  ['cache', 'tCache'], ['speed', 'tSpeed'], ['prev', 'tPreview'], ['play', 'tPlayOpts'], ['sleep', 'tSleep'], ['pls', 'tPlaylists'], ['about', 'tAbout']
 ];
 var Set = O.settings = {}, root, built = false, idx = 0;
 
@@ -63,7 +64,7 @@ Set.onKey = function (e, k) {
 };
 function run(k) {
   ({ par: parental, pls: playlists, upd: update, time: timeFmt, lang: language, cache: clearCache,
-     speed: speedTest, multi: function () { O.app.go('multi'); }, prev: togglePreview, about: about,
+     speed: speedTest, multi: function () { O.app.go('multi'); }, prev: togglePreview, about: about, play: playOpts,
      sleep: function () { O.sleep.menu(); }, appupd: function () { O.upd.check(true); } })[k]();
 }
 
@@ -205,6 +206,23 @@ function clearCache() {
   M.confirm(t('tCache'), t('cacheMsg'), function () {
     O.store.pdPrefix('recent.'); O.store.pdPrefix('pos.'); O.store.pdPrefix('lastEp.'); O.store.pdPrefix('last.');
     O.app.reload(); O.toast(t('cacheDone'));
+  });
+}
+/* ---------- playback: small picture (PiP) on Home, match alerts ---------- */
+function playOpts() {
+  M.list(t('tPlayOpts'), function () {
+    return [
+      { label: t('pipOpt'), value: O.cfg.get('pip', false) ? t('on') : t('off'), onOk: function () {
+        O.cfg.set('pip', !O.cfg.get('pip', false));
+        /* already playing: apply right away */
+        var N = window.OssiNative; if (N && N.setPip) N.setPip(!!(O.pui && O.pui.active) && O.cfg.get("pip", false));
+        M.refresh();
+      } },
+      { label: t('alertsOpt'), value: O.cfg.get('malerts', true) ? t('on') : t('off'), onOk: function () {
+        O.cfg.set('malerts', !O.cfg.get('malerts', true)); M.refresh();
+      } },
+      { label: t('close'), onOk: M.close }
+    ];
   });
 }
 function togglePreview() {

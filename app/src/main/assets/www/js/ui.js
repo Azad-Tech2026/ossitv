@@ -434,7 +434,8 @@ Pui.enter = function (kind, handlers) {
   setTimeout(applyDim, 0); setTimeout(function () { if (O.clock) O.clock.tick(); }, 0);
   Pui.active = true; Pui.kind = kind; Pui.h = handlers || {};
   buildCtl(); Pui.touch(true);
-  if (NAT && NAT.setPip) NAT.setPip(true);
+  /* small picture when leaving with Home: only if switched on in Settings → Playback */
+  if (NAT && NAT.setPip) NAT.setPip(!!O.cfg.get('pip', false));
   if ($('pcAsp')) $('pcAsp').textContent = aspLabel();
   $('player').classList.remove('hidden');
   $('player').classList.toggle('k-live', kind === 'live'); $('player').classList.toggle('k-vod', kind === 'vod');

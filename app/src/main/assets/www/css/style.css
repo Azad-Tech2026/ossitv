@@ -702,14 +702,22 @@ html.pip #pDim{display:none}
 .md-b{min-width:220px;padding:0 28px;height:72px;line-height:72px;text-align:center;border-radius:36px;background:rgba(255,255,255,.08);font-size:26px;border:2px solid transparent}
 .md-b.focus{background:linear-gradient(135deg,#0e6f86,#5b2a8e);border-color:#fff}
 .mt-bell{font-size:20px}
-#mtAlert{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);min-width:700px;padding:26px 46px;border-radius:28px;background:rgba(8,10,40,.94);border:2px solid #22d3ee;box-shadow:0 20px 60px rgba(0,0,0,.6);text-align:center;font-size:30px;font-weight:700;z-index:90;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
-#mtAlert.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#mtAlert span{display:inline-block;margin:0 26px;font-size:46px;font-weight:900;color:#22d3ee}
+#mtAlert{position:absolute;left:50%;top:34px;transform:translate(-50%,-30px);width:720px;padding:16px 26px 20px;border-radius:30px;
+  background:linear-gradient(135deg,rgba(20,35,74,.96),rgba(11,20,48,.97));border:2px solid rgba(255,255,255,.18);box-shadow:0 18px 50px rgba(0,0,0,.6);
+  text-align:center;z-index:90;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+#mtAlert.show{opacity:1;transform:translate(-50%,0)}
+#mtAlert .ma-h{font-size:24px;font-weight:800;color:#ffe7a8;margin-bottom:8px}
+#mtAlert .ma-r{display:flex;align-items:center;justify-content:space-between}
+#mtAlert .ma-t{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+#mtAlert .ma-t b{font-size:24px;font-weight:700;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mtAlert .ma-lg{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#mtAlert .ma-lg img{width:62px;height:62px;object-fit:contain}#mtAlert .ma-lg i{font-style:normal;font-size:24px;font-weight:800}
+#mtAlert .ma-m{flex:none;width:200px;display:flex;flex-direction:column;align-items:center}
+#mtAlert .ma-s{font-size:52px;font-weight:900;color:#fff;line-height:1.1}#mtAlert .ma-m small{font-size:20px;color:#22d3ee;font-weight:700}
 .mt-tabs{justify-content:center}
 .md-tv{text-align:center;margin-top:12px;font-size:23px;color:#c9d6f0}.md-tv b{color:#22d3ee}
 svg.flg{display:inline-block;width:1.25em;height:.84em;vertical-align:-.08em;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .mt-src{display:flex;gap:26px;align-items:center}.mt-upd b{color:#9fb0d4;font-weight:700}
-#mtAlert .ma-l{display:flex;align-items:center;justify-content:center;margin-top:10px}
 .mt-up.mt-tmr{color:#c4b5fd}.mt-meta .mt-up{white-space:nowrap}
 /* matches: "last update" pill at the far right of the tab row (the tabs stay centred in the space left of it) */
 .mt-tabs{box-sizing:border-box;padding-right:250px}
