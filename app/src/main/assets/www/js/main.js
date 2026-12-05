@@ -138,6 +138,8 @@ function boot() {
   /* a fresh start always loads fresh data; the account info is retried if the first try fails */
   D.loadInfo(null, function () { setTimeout(function () { if (!D.info) D.loadInfo(null, null); }, 5000); });
   O.app.go(O.needsSetup() ? 'login' : 'home');
+  /* opened from Ossi Launcher's matches card: go straight to the matches page */
+  try { var want = NAT && NAT.pendingOpen ? NAT.pendingOpen() : ''; if (want) window.__ossiOpen(want); } catch (e) { }
   hideSplash();
   setTimeout(function () { if (!O.needsSetup() && O.upd) O.upd.check(false); }, 1500);
 }
@@ -155,6 +157,9 @@ document.addEventListener('visibilitychange', function () {
   if (document.hidden) { hiddenAt = Date.now(); return; }
   if (hiddenAt) { var away = Date.now() - hiddenAt; hiddenAt = 0; O.app.autoRefresh(away); }
 });
+window.__ossiOpen = function (page) {   /* sent by the Android app (Ossi Launcher) */
+  if (page === 'matches' && O.matches && scr && !O.needsSetup()) O.app.go('matches');
+};
 window.__ossiResume = function (awayMs) { O.app.autoRefresh(+awayMs || 0); if (O.matches && O.matches.resume) O.matches.resume(); };   /* sent by the Android app */
 
 document.addEventListener('keydown', onKey);

@@ -53,10 +53,28 @@ public class MainActivity extends Activity {
     private long lastKb;
     private final Handler main = new Handler(Looper.getMainLooper());
 
+    /** Page asked for by Ossi Launcher (e.g. its matches card): "matches". Read once by the web app at start. */
+    private volatile String pendingOpen = null;
+
+    private void takeOpen(Intent i) {
+        String o = i == null ? null : i.getStringExtra("open");
+        if (o != null && o.matches("[a-z]{1,20}")) pendingOpen = o;
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        takeOpen(intent);
+        // App already running: switch page right away.
+        if (pendingOpen != null) { String o = pendingOpen; pendingOpen = null; js("window.__ossiOpen&&__ossiOpen('" + o + "')"); }
+    }
+
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        takeOpen(getIntent());
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN
                 | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -321,6 +339,11 @@ public class MainActivity extends Activity {
 
     /** Called from JavaScript (runs on a background thread, so everything is posted to the UI thread). */
     private class Bridge {
+        /** Page the launcher asked for at start ("" if none). */
+        @JavascriptInterface public String pendingOpen() {
+            String o = MainActivity.this.pendingOpen; MainActivity.this.pendingOpen = null;
+            return o == null ? "" : o;
+        }
         @JavascriptInterface public void open(final int id, final String url) {
             main.post(new Runnable() { @Override public void run() { players.open(id, url); } });
         }
