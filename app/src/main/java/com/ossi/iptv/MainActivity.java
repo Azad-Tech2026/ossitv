@@ -187,8 +187,29 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* Long-press OK = the ☰ options menu. Needed on TVs whose remote has no usable menu key
+       (e.g. Xiaomi / Google TV, where the system eats ☰); works on every remote since all have OK. */
+    private boolean centerLong = false;
+    private final Runnable centerLongRun = new Runnable() {
+        @Override public void run() {
+            centerLong = true;
+            js("window.__ossiKey&&__ossiKey('keydown',18)");
+            js("window.__ossiKey&&__ossiKey('keyup',18)");
+        }
+    };
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        int kc = e.getKeyCode();
+        if (kc == KeyEvent.KEYCODE_DPAD_CENTER || kc == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN) {
+                if (e.getRepeatCount() == 0) { centerLong = false; main.removeCallbacks(centerLongRun); main.postDelayed(centerLongRun, 480); }
+            } else if (e.getAction() == KeyEvent.ACTION_UP) {
+                main.removeCallbacks(centerLongRun);
+                if (!centerLong) { js("window.__ossiKey&&__ossiKey('keydown',13)"); js("window.__ossiKey&&__ossiKey('keyup',13)"); }
+            }
+            return true;
+        }
         int code = tizenCode(e.getKeyCode());
         if (code != 0) {
             int a = e.getAction();
