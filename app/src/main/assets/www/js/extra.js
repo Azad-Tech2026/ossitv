@@ -100,10 +100,11 @@ window.__ossiUpd = function (kind, n, txt) {
   }
 };
 
-/* ================= login screen (server is fixed: username + password only) ================= */
-O.needsSetup = function () { var p = O.pl || {}; return !p.user || !p.pass || !p.host || p.host === 'http://'; };
+/* ================= login screen: server (host) + username + password ================= */
+O.needsSetup = function () { var p = O.pl || {}; return !p.user || !p.pass || !p.host || /^https?:\/*$/i.test(p.host); };
 var LG = O.login = {}, lroot = null, lbuilt = false, fi = 0, busy = false;
 var LI = {
+  host: '<svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6.5" rx="2" fill="none" stroke="#9fb4ff" stroke-width="2"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="2" fill="none" stroke="#9fb4ff" stroke-width="2"/><circle cx="7.5" cy="7.25" r="1.2" fill="#22d3ee"/><circle cx="7.5" cy="16.75" r="1.2" fill="#d946ef"/></svg>',
   user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="none" stroke="#9fb4ff" stroke-width="2"/><path d="M4 20.5c1.2-4 4.3-6 8-6s6.8 2 8 6" fill="none" stroke="#9fb4ff" stroke-width="2" stroke-linecap="round"/></svg>',
   lock: '<svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="#9fb4ff" stroke-width="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="#9fb4ff" stroke-width="2"/></svg>',
   eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="#c7d2fe" stroke-width="1.9"/><circle cx="12" cy="12" r="3" fill="#c7d2fe"/></svg>'
@@ -116,16 +117,18 @@ function lbuild() {
       '<div class="lg-logo"><img src="img/logo.png" alt="Ossi TV"></div>' +
       '<div class="lg-card">' +
         '<h1 dir="auto">' + O.esc(t('loginTitle')) + '</h1><p class="lg-sub" dir="auto">' + O.esc(t('loginSub')) + '</p>' +
-        '<label class="lg-f" data-f="0"><span class="lg-ic">' + LI.user + '</span><input id="lgUser" type="text" enterkeyhint="next" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="' + O.esc(t('plUser')) + '"></label>' +
-        '<label class="lg-f" data-f="1"><span class="lg-ic">' + LI.lock + '</span><input id="lgPass" type="password" enterkeyhint="go" autocomplete="current-password" placeholder="' + O.esc(t('plPass')) + '"><b class="lg-eye" id="lgEye">' + LI.eye + '</b></label>' +
+        '<label class="lg-f" data-f="0"><span class="lg-ic">' + LI.host + '</span><input id="lgHost" type="url" inputmode="url" enterkeyhint="next" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="' + O.esc(t('plHostPh')) + '"></label>' +
+        '<label class="lg-f" data-f="1"><span class="lg-ic">' + LI.user + '</span><input id="lgUser" type="text" enterkeyhint="next" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="' + O.esc(t('plUser')) + '"></label>' +
+        '<label class="lg-f" data-f="2"><span class="lg-ic">' + LI.lock + '</span><input id="lgPass" type="password" enterkeyhint="go" autocomplete="current-password" placeholder="' + O.esc(t('plPass')) + '"><b class="lg-eye" id="lgEye">' + LI.eye + '</b></label>' +
         '<div class="lg-err" id="lgErr" dir="auto"></div>' +
-        '<div class="lg-btn" data-f="2" id="lgGo">' + O.esc(t('loginBtn')) + '</div>' +
+        '<div class="lg-btn" data-f="3" id="lgGo">' + O.esc(t('loginBtn')) + '</div>' +
       '</div>' +
     '</div>';
   lq('lgGo').addEventListener('click', submit);
   lq('lgEye').addEventListener('click', function (e) { e.preventDefault(); var p = lq('lgPass'); p.type = p.type === 'password' ? 'text' : 'password'; });
-  lq('lgUser').addEventListener('focus', function () { fi = 0; lpaint(); });
-  lq('lgPass').addEventListener('focus', function () { fi = 1; lpaint(); });
+  lq('lgHost').addEventListener('focus', function () { fi = 0; lpaint(); });
+  lq('lgUser').addEventListener('focus', function () { fi = 1; lpaint(); });
+  lq('lgPass').addEventListener('focus', function () { fi = 2; lpaint(); });
   function fieldKey(next) {
     return function (e) {
       if ((e.keyCode || e.which) !== 13) return;
@@ -134,8 +137,9 @@ function lbuild() {
       next();
     };
   }
-  lq('lgUser').addEventListener('keydown', fieldKey(function () { lq('lgPass').focus(); fi = 1; lpaint(); }), true);
-  lq('lgPass').addEventListener('keydown', fieldKey(function () { lq('lgPass').blur(); if (NAT && NAT.hideKeyboard) NAT.hideKeyboard(); fi = 2; lpaint(); submit(); }), true);
+  lq('lgHost').addEventListener('keydown', fieldKey(function () { lq('lgUser').focus(); fi = 1; lpaint(); }), true);
+  lq('lgUser').addEventListener('keydown', fieldKey(function () { lq('lgPass').focus(); fi = 2; lpaint(); }), true);
+  lq('lgPass').addEventListener('keydown', fieldKey(function () { lq('lgPass').blur(); if (NAT && NAT.hideKeyboard) NAT.hideKeyboard(); fi = 3; lpaint(); submit(); }), true);
   lbuilt = true;
 }
 function lpaint() {
@@ -146,8 +150,9 @@ function lerr(msg) { var e = lq('lgErr'); e.textContent = msg || ''; e.classList
 function submit() {
   if (busy) return;
   var u = lq('lgUser').value.replace(/\s+/g, ''), p = lq('lgPass').value.replace(/\s+/g, '');
-  if (!u || !p) { lerr(t('fillAll')); return; }
-  var host = O.fixedHost() || (O.pl && O.pl.host) || '';
+  var hv = lq('lgHost').value.replace(/\s+/g, '');
+  if (!hv || !u || !p) { lerr(t('fillAll')); return; }
+  var host = O.fixedHost() || O.normHost(hv);
   busy = true; lerr(''); lq('lgGo').classList.add('busy'); lq('lgGo').textContent = t('loginWait');
   function done() { busy = false; lq('lgGo').classList.remove('busy'); lq('lgGo').textContent = t('loginBtn'); }
   function okLogin(d) {
@@ -171,15 +176,17 @@ function submit() {
 LG.show = function () {
   if (!lbuilt) lbuild();
   lroot.classList.remove('hidden'); fi = 0; lpaint(); lerr('');
-  lq('lgUser').value = (O.pl && O.pl.user) || ''; lq('lgPass').value = ''; lq('lgPass').type = 'password';
+  var h0 = (O.pl && O.pl.host) || '';
+  lq('lgHost').value = /^https?:\/*$/i.test(h0) ? '' : h0;
+  lq('lgUser').value = (O.pl && O.pl.user) || ''; lq('lgPass').value = ''; lq('lgPass').type = O.isTouch() ? 'password' : 'text';   /* Fire TV: password always visible */
 };
 LG.hide = function () { if (lroot) lroot.classList.add('hidden'); };
 LG.relang = function () { lbuilt = false; };
 LG.onKey = function (e, k) {
   var K = O.K, used = true;
   if (k === K.UP) { if (fi > 0) fi--; lpaint(); }
-  else if (k === K.DOWN) { if (fi < 2) fi++; lpaint(); }
-  else if (k === K.ENTER) { if (fi === 2) submit(); else lq(fi === 0 ? 'lgUser' : 'lgPass').focus(); }
+  else if (k === K.DOWN) { if (fi < 3) fi++; lpaint(); }
+  else if (k === K.ENTER) { if (fi === 3) submit(); else lq(['lgHost', 'lgUser', 'lgPass'][fi]).focus(); }
   else if (k === K.BACK || k === K.ESC || k === K.EXIT) O.app.confirmExit();
   else used = false;
   if (used) e.preventDefault();

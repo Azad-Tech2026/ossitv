@@ -760,3 +760,4 @@ html:not(.touch) #home .tiles.six .tile.focus{transform:scale(1.2)}
    level bars are the exception, so they also move on the Fire TV */
 html:not(.touch) .rd-playing .rd-disc{animation-duration:6s!important}
 html:not(.touch) .rd-playing .rd-eq i{animation-duration:1.1s!important}
+html:not(.touch) .lg-eye{display:none}
